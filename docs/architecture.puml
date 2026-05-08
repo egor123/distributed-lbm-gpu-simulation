@@ -1,0 +1,38 @@
+@startuml "architecture"
+' !theme plain
+skinparam componentStyle rectangle
+
+node "Master Node (Rank 0)" {
+  component "Main Thread\n(MPI Coordinator)" as MasterMain
+  queue "Render Queue" as RQueue
+  component "Background Thread\n(Matplotlib Renderer)" as RenderThread
+  folder "Output Directory" as OutDir
+}
+
+node "Worker Node 1 (Rank 1)" {
+  component "MPI Worker 1" as W1
+  component "PyOpenCL Context 1" as CL1
+  database "GPU 1" as GPU1
+}
+
+node "Worker Node N (Rank N)" {
+  component "MPI Worker N" as WN
+  component "PyOpenCL Context N" as CLN
+  database "GPU N" as GPUN
+}
+
+MasterMain -down-> RQueue : Enqueue lightweight\narrays (ux, uy, vel)
+RQueue -down-> RenderThread : Dequeue data
+RenderThread -down-> OutDir : Save frame_XXXXX.png
+
+MasterMain <--> W1 : MPI Bcast / Gatherv\n(Sync & Collect)
+MasterMain <--> WN : MPI Bcast / Gatherv\n(Sync & Collect)
+
+W1 -down-> CL1 : Trigger kernel
+CL1 -down-> GPU1 : Execute lbm_kernel.cl
+
+WN -down-> CLN : Trigger kernel
+CLN -down-> GPUN : Execute lbm_kernel.cl
+
+W1 <-> WN : Halo Exchange\n(MPI Isend/Irecv)
+@enduml

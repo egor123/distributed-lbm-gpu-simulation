@@ -1,0 +1,5 @@
+numpy
+matplotlib
+Pillow
+mpi4py
+pyopencl

@@ -1,0 +1,39 @@
+@startuml "logic"
+skinparam conditionStyle inside
+start
+:Identify current grid cell;
+
+if (Is current cell a solid wall?) then (yes)
+  :Do nothing (stop processing);
+  stop
+else (no)
+endif
+
+partition "Step 1: Calculate Fluid Properties" {
+  :Start with zero density and zero velocity;
+  while (Look at all 9 directions)
+    :Count incoming fluid particles;
+    :Add to the cell's total density;
+    :Add to the cell's overall fluid direction;
+  endwhile
+  :Finalize average velocity based on total density;
+}
+
+partition "Step 2: Particle Collisions & Movement" {
+  while (Look at all 9 directions again)
+    :Determine the "ideal" stable state\nbased on current density and velocity;
+    
+    :Simulate particle collisions by relaxing\ncurrent state towards the ideal state;
+    
+    :Determine which neighboring cell\nthe fluid is trying to move into;
+    
+    if (Is the neighboring cell a solid wall?) then (yes)
+      :<b>Bounce-Back:</b>\nReflect the fluid back to the current cell;
+    else (no)
+      :<b>Stream:</b>\nMove the fluid forward into the neighboring cell;
+    endif
+  endwhile
+}
+
+stop
+@enduml

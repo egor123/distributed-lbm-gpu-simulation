@@ -1,0 +1,28 @@
+@startuml "partitioning"
+!theme plain
+skinparam rectangle {
+    BackgroundColor White
+    BorderColor Black
+}
+
+rectangle "Global LBM Grid (nx x ny)" as Global {
+  rectangle "Worker 1 Domain" #LightBlue
+  rectangle "Worker 2 Domain" #LightGreen
+  rectangle "Worker 3 Domain" #LightPink
+}
+
+rectangle "Memory Layout on Worker N" as MemN {
+  rectangle "Top Ghost Row (y = ny_local+1)\nReceived via MPI from Worker N+1" #LightPink
+  rectangle "Real Local Domain\n(Calculated directly by GPU N)" #LightGreen
+  rectangle "Bottom Ghost Row (y = 0)\nReceived via MPI from Worker N-1" #LightBlue
+}
+
+Global -right-> MemN : Domain Decomposition
+
+note right of MemN
+  <b>Halo Exchange Ring Topology:</b>
+  Because fluids flow off the edges,
+  Worker 3's Top Ghost comes from Worker 1 (Wraparound).
+  Worker 1's Bottom Ghost comes from Worker 3.
+end note
+@enduml

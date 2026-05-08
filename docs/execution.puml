@@ -1,0 +1,38 @@
+@startuml "execution"
+participant "Master (Rank 0)" as M
+participant "Render Thread" as R
+participant "Worker 1 (Rank 1)" as W1
+participant "Worker N (Rank N)" as WN
+
+M -> W1: MPI.Bcast(Config)
+M -> WN: MPI.Bcast(Config)
+M -> R: Start Daemon Thread
+
+loop foreach step
+    
+    par Compute Step
+        W1 -> W1: Execute OpenCL Kernel (GPU)
+        WN -> WN: Execute OpenCL Kernel (GPU)
+    end
+    
+    par Halo Exchange (Ring Topology)
+        W1 <-> WN: MPI.Isend / Irecv (Swap Ghost Rows)
+    end
+    
+    alt if rendering step
+        W1 -> M: MPI.Gatherv (Send strictly local state)
+        WN -> M: MPI.Gatherv (Send strictly local state)
+        
+        M -> M: Combine data, calculate velocities
+        M -> R: Queue.put(data)
+        
+        note right of R: Background execution\ndoes not block MPI Master
+        R -> R: Matplotlib Render Frame
+        R -> R: Save PNG to disk
+    end
+end
+
+M -> R: Queue.put(None) (End Signal)
+note over M, R: Master waits for rendering backlog to clear
+R -> R: Graceful Shutdown
+@enduml
