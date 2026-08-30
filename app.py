@@ -24,7 +24,7 @@ def run_simulation():
             'rho0': 1.0,        # baseline fluid density
             'tau': 0.8,         # relaxation time
             'u_init': 0.3,      # starting velocity
-            'nt': 10_000,        # number of time steps
+            'nt': 10_000,       # number of time steps
             'plot_every': 50,   # how often to render the frame
             'skip': 20,         # subsampling for the plot arrows
             'obstacle_shapes': [

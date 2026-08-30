@@ -15,10 +15,9 @@ def plot_performance_logs(output_dir="./output", save_path="./output/performance
 
     master_steps = []
     master_gather = []
-    master_phys = []
 
     pattern_master = re.compile(
-        r"Step (\d+) \| MPI Gather: ([\d\.]+)s \| Reductions: ([\d\.]+)s")
+        r"Step (\d+) \| MPI Gather: ([\d\.]+)s")
 
     with open(master_log, "r") as f:
         for line in f:
@@ -26,7 +25,6 @@ def plot_performance_logs(output_dir="./output", save_path="./output/performance
             if match:
                 master_steps.append(int(match.group(1)))
                 master_gather.append(float(match.group(2)))
-                master_phys.append(float(match.group(3)))
 
     if not master_steps:
         print("No valid log data found in master log", flush=True)
@@ -61,8 +59,6 @@ def plot_performance_logs(output_dir="./output", save_path="./output/performance
 
     ax1.plot(master_steps, master_gather,
              label="MPI Gather (Network Sync)", color='#FF5733', linewidth=2)
-    ax1.plot(master_steps, master_phys,
-             label="Physics Reductions (CPU)", color='#33C1FF', linewidth=2)
     ax1.set_title("Master Node Overhead per Frame",
                   fontsize=14, fontweight='bold')
     ax1.set_ylabel("Execution Time (seconds)", fontsize=12)
